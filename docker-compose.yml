@@ -12,10 +12,10 @@ services:
     volumes:
       - ./:/app
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/tasksphere
-      - REDIS_URL=redis://redis:6379/0
-      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672//
-      - SECRET_KEY=your_jwt_secret
+      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@db:5432/tasksphere}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - RABBITMQ_URL=${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672//}
+      - SECRET_KEY=${SECRET_KEY}
       - ENVIRONMENT=development
     depends_on:
       - db
@@ -32,9 +32,13 @@ services:
     volumes:
       - ./:/app
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/tasksphere
-      - REDIS_URL=redis://redis:6379/0
-      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672//
+      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@db:5432/tasksphere}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - RABBITMQ_URL=${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672//}
+      - SECRET_KEY=${SECRET_KEY}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - ENVIRONMENT=development
     depends_on:
       - db
@@ -51,9 +55,13 @@ services:
     volumes:
       - ./:/app
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/tasksphere
-      - REDIS_URL=redis://redis:6379/0
-      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672//
+      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@db:5432/tasksphere}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - RABBITMQ_URL=${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672//}
+      - SECRET_KEY=${SECRET_KEY}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - ENVIRONMENT=development
     depends_on:
       - db
@@ -68,9 +76,9 @@ services:
     ports:
       - "5432:5432"
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=tasksphere
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_DB=${POSTGRES_DB:-tasksphere}
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -101,8 +109,8 @@ services:
       - "9000:9000"
       - "9001:9001"
     environment:
-      - MINIO_ROOT_USER=minioadmin
-      - MINIO_ROOT_PASSWORD=minioadmin
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-minioadmin}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-minioadmin}
     volumes:
       - minio_data:/data
     command: server /data --console-address ":9001"

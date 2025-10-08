@@ -4,6 +4,7 @@ from app.db.models.task import Task, TaskType
 from app.integrations.github import create_github_client
 from app.integrations.slack import create_slack_client
 from app.integrations.google_sheets import create_google_sheets_client
+from app.services.workflow_engine_teams import TeamsTaskExecutor
 
 
 class TaskExecutor:
@@ -266,6 +267,43 @@ class TaskExecutor:
             
         else:
             raise ValueError(f"Unsupported Google Sheets action: {action}")
+    
+    @staticmethod
+    async def execute_task(task: Task, input_data: Dict, workflow_results: Dict) -> Dict:
+        """
+        Execute a task based on its type.
+        
+        Args:
+            task: The task to execute
+            input_data: Input data for the task
+            workflow_results: Results from previous tasks in the workflow
+            
+        Returns:
+            Dict containing the result of task execution
+        """
+        # Execute task based on type
+        if task.type == TaskType.GITHUB:
+            return await TaskExecutor.execute_github_task(task, input_data, workflow_results)
+        elif task.type == TaskType.SLACK:
+            return await TaskExecutor.execute_slack_task(task, input_data, workflow_results)
+        elif task.type == TaskType.GOOGLE_SHEETS:
+            return await TaskExecutor.execute_google_sheets_task(task, input_data, workflow_results)
+        elif task.type == TaskType.TEAMS:
+            return await TeamsTaskExecutor._execute_teams_task(task, input_data, workflow_results)
+        elif task.type == TaskType.API_CALL:
+            # To be implemented
+            return {"error": "API_CALL tasks not yet implemented"}
+        elif task.type == TaskType.EMAIL:
+            # To be implemented
+            return {"error": "EMAIL tasks not yet implemented"}
+        elif task.type == TaskType.CONDITION:
+            # To be implemented
+            return {"error": "CONDITION tasks not yet implemented"}
+        elif task.type == TaskType.DELAY:
+            # To be implemented
+            return {"error": "DELAY tasks not yet implemented"}
+        else:
+            return {"error": f"Unsupported task type: {task.type}"}
     
     @staticmethod
     def _replace_placeholders(text: str, input_data: Dict, workflow_results: Dict) -> str:

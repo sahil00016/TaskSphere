@@ -15,18 +15,15 @@ class Settings(BaseSettings):
     CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:8000"]
     
     # Security
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "supersecretkey")  # Change in production!
+    SECRET_KEY: str = os.getenv("SECRET_KEY")  # Required, no default for security
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
     ENCRYPTION_KEY: Optional[str] = os.getenv("ENCRYPTION_KEY")  # For encrypting sensitive data
     PASSWORD_RESET_TOKEN_EXPIRE_HOURS: int = 24
     EMAIL_VERIFICATION_TOKEN_EXPIRE_HOURS: int = 48
     
-    # Database - will be overridden by environment variables
+    # Database - must be provided via environment variables
     # Format for Supabase: postgresql://postgres:[PASSWORD]@[PROJECT-ID].supabase.co:5432/postgres
-    DATABASE_URL: PostgresDsn = os.getenv(
-        "DATABASE_URL", 
-        "postgresql://postgres:TaskSphere016@ymuipfjtursvzmwyyscx.supabase.co:5432/postgres"
-    )
+    DATABASE_URL: PostgresDsn = os.getenv("DATABASE_URL")
     DATABASE_MAX_CONNECTIONS: int = int(os.getenv("DATABASE_MAX_CONNECTIONS", "20"))
     DATABASE_POOL_SIZE: int = int(os.getenv("DATABASE_POOL_SIZE", "5"))
     DATABASE_POOL_TIMEOUT: int = int(os.getenv("DATABASE_POOL_TIMEOUT", "30"))
@@ -37,15 +34,15 @@ class Settings(BaseSettings):
     REDIS_TTL: int = 60 * 60 * 24  # 1 day default TTL
     
     # RabbitMQ
-    RABBITMQ_URL: str = os.getenv("RABBITMQ_URL", "amqp://guest:guest@rabbitmq:5672//")
+    RABBITMQ_URL: str = os.getenv("RABBITMQ_URL")  # Required, no default for security
     RABBITMQ_EXCHANGE: str = os.getenv("RABBITMQ_EXCHANGE", "tasksphere")
     RABBITMQ_QUEUE_PREFIX: str = os.getenv("RABBITMQ_QUEUE_PREFIX", "tasksphere-")
     
     # S3 / MinIO
     S3_BUCKET_NAME: str = os.getenv("S3_BUCKET_NAME", "tasksphere")
     S3_ENDPOINT_URL: Optional[str] = os.getenv("S3_ENDPOINT_URL", None)
-    AWS_ACCESS_KEY_ID: str = os.getenv("AWS_ACCESS_KEY_ID", "minioadmin")
-    AWS_SECRET_ACCESS_KEY: str = os.getenv("AWS_SECRET_ACCESS_KEY", "minioadmin")
+    AWS_ACCESS_KEY_ID: str = os.getenv("AWS_ACCESS_KEY_ID")  # Required, no default for security
+    AWS_SECRET_ACCESS_KEY: str = os.getenv("AWS_SECRET_ACCESS_KEY")  # Required, no default for security
     AWS_REGION: str = os.getenv("AWS_REGION", "us-east-1")
     
     # Task Execution
@@ -70,6 +67,13 @@ class Settings(BaseSettings):
     # Integration Rate Limits (per hour)
     GITHUB_RATE_LIMIT: int = int(os.getenv("GITHUB_RATE_LIMIT", "5000"))
     SLACK_RATE_LIMIT: int = int(os.getenv("SLACK_RATE_LIMIT", "1000"))
+    TEAMS_RATE_LIMIT: int = int(os.getenv("TEAMS_RATE_LIMIT", "2000"))
+    JIRA_RATE_LIMIT: int = int(os.getenv("JIRA_RATE_LIMIT", "1000"))
+    
+    # Microsoft Teams Integration Settings
+    MS_TEAMS_CLIENT_ID: Optional[str] = os.getenv("MS_TEAMS_CLIENT_ID")
+    MS_TEAMS_CLIENT_SECRET: Optional[str] = os.getenv("MS_TEAMS_CLIENT_SECRET")
+    MS_TEAMS_TENANT_ID: Optional[str] = os.getenv("MS_TEAMS_TENANT_ID")
     
     # Sentry
     SENTRY_DSN: Optional[str] = os.getenv("SENTRY_DSN")
@@ -123,5 +127,36 @@ class Settings(BaseSettings):
         env_file = ".env"
         case_sensitive = True
 
+    @validator("SECRET_KEY", pre=True)
+    def validate_secret_key(cls, v):
+        if not v or len(v) < 32:
+            raise ValueError("SECRET_KEY must be at least 32 characters long")
+        return v
 
-settings = Settings()
+    @validator("DATABASE_URL", pre=True)
+    def validate_database_url(cls, v):
+        if not v:
+            raise ValueError("DATABASE_URL must be provided via environment variables")
+        return v
+        
+    @validator("RABBITMQ_URL", pre=True)
+    def validate_rabbitmq_url(cls, v):
+        if not v:
+            raise ValueError("RABBITMQ_URL must be provided via environment variables")
+        return v
+        
+    @validator("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", pre=True)
+    def validate_aws_credentials(cls, v, values, **kwargs):
+        if not v:
+            raise ValueError(f"{kwargs['field'].name} must be provided via environment variables")
+        return v
+
+
+# Use try-except to provide better error messages about missing environment variables
+try:
+    settings = Settings()
+except Exception as e:
+    print(f"ERROR: Configuration error: {e}")
+    print("Please ensure all required environment variables are set in .env file or environment")
+    import sys
+    sys.exit(1)

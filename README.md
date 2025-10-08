@@ -122,8 +122,10 @@ TaskSphere is a powerful, multi-tenant workflow automation backend platform desi
 
 - GitHub API
 - Slack API
+- Microsoft Teams API
 - Google Sheets API
 - HTTP/Webhook
+- Jira API (coming soon)
 - (Extensible integration framework)
 
 ## 🧪 Local Setup Guide
@@ -143,16 +145,42 @@ git clone https://github.com/sahil00016/TaskSphere.git
 cd TaskSphere
 ```
 
-#### 2️⃣ Configure Environment Variables
+#### 2️⃣ Configure Environment Variables (IMPORTANT)
 
-Create a `.env` file in the root directory with the following variables:
+Create a `.env` file in the root directory by copying the template:
+
+```bash
+cp .env.example .env
+```
+
+Then edit the `.env` file to fill in your secure values. At minimum, you must set:
 
 ```
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/tasksphere
-REDIS_URL=redis://localhost:6379/0
-RABBITMQ_URL=amqp://guest:guest@localhost:5672//
-JWT_SECRET=your_secure_jwt_secret_key
-ENVIRONMENT=development
+# Required security settings
+SECRET_KEY=<generate-a-secure-random-string-at-least-32-chars>
+ENCRYPTION_KEY=<generate-another-secure-random-string>
+
+# Database connection
+DATABASE_URL=postgresql://postgres:<password>@localhost:5432/tasksphere
+
+# For AWS S3 or MinIO
+AWS_ACCESS_KEY_ID=<your-access-key>
+AWS_SECRET_ACCESS_KEY=<your-secret-key>
+
+# RabbitMQ
+RABBITMQ_URL=amqp://<user>:<password>@localhost:5672//
+```
+
+For development with Docker Compose, most services have default values, but **production environments must use secure credentials**.
+
+##### 🔐 Generating Secure Keys
+
+```bash
+# Generate a secure SECRET_KEY
+openssl rand -hex 32
+
+# Generate a secure ENCRYPTION_KEY
+openssl rand -hex 24
 ```
 
 #### 3️⃣ Run with Docker Compose
@@ -318,6 +346,40 @@ TaskSphere implements a sophisticated task retry mechanism with configurable bac
 }
 ```
 
+### Microsoft Teams Task Creation
+
+```json
+{
+  "name": "Weekly Project Tasks",
+  "description": "Create weekly project tasks in Microsoft Teams",
+  "tasks": [
+    {
+      "name": "Create Sprint Planning Task",
+      "type": "teams",
+      "config": {
+        "action": "create_task",
+        "group_id": "team-group-id",
+        "planner_id": "planner-id",
+        "task_title": "Sprint Planning - Week {{current_week}}",
+        "task_description": "Prepare for sprint planning meeting on Monday"
+      },
+      "order_index": 1
+    },
+    {
+      "name": "Send Teams Notification",
+      "type": "teams",
+      "config": {
+        "action": "send_message",
+        "channel_id": "channel-id",
+        "message": "Sprint planning task created for week {{current_week}}"
+      },
+      "order_index": 2
+    }
+  ],
+  "schedule": "0 9 * * MON"
+}
+```
+
 ### GitHub Issue Tracker
 
 ```json
@@ -365,6 +427,32 @@ pytest tests/test_retry.py
 # Run with coverage
 pytest --cov=app tests/
 ```
+
+### 🔒 Security Best Practices
+
+1. **Environment Variables**
+   - Never commit `.env` files to version control
+   - Use the provided `.env.example` as a template
+   - For production, use a secure vault solution (AWS Secrets Manager, HashiCorp Vault)
+
+2. **Credentials Rotation**
+   - Regularly rotate all passwords, tokens, and API keys
+   - Use separate credentials for development, staging, and production
+
+3. **Secrets Management**
+   - Store all passwords, API keys, and secrets as environment variables
+   - For Docker deployments, use Docker secrets or environment files
+   - For Kubernetes, use K8s secrets
+
+4. **Database Security**
+   - Use strong passwords for database access
+   - Limit database user permissions following the principle of least privilege
+   - Enable SSL for database connections in production
+
+5. **API Security**
+   - Use rate limiting to prevent abuse
+   - Implement proper authentication and authorization
+   - Validate all inputs and sanitize outputs
 
 ### Code Style
 

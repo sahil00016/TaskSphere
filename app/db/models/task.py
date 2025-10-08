@@ -17,6 +17,8 @@ class TaskType(str, Enum):
     GITHUB = "github"
     SLACK = "slack"
     GOOGLE_SHEETS = "google_sheets"
+    TEAMS = "teams"
+    JIRA = "jira"
 
 
 class TaskStatus(str, Enum):

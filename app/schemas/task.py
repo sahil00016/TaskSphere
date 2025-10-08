@@ -13,6 +13,7 @@ class TaskType(str, Enum):
     DELAY = "delay"
     GITHUB = "github"
     SLACK = "slack"
+    TEAMS = "teams"
     GOOGLE_SHEETS = "google_sheets"
 
 
@@ -93,4 +94,14 @@ class Task(TaskInDBBase):
 # Additional properties stored in DB
 class TaskInDB(TaskInDBBase):
     created_at: str
+    
+    
+# Task creation schema
+class TaskCreate(BaseModel):
+    title: str
+    description: Optional[str] = None
+    task_type: TaskType
+    integration_params: Dict[str, Any]
+    retry_strategy: Optional[str] = "none"
+    max_retries: Optional[int] = 0
     updated_at: str

@@ -6,6 +6,15 @@ __pycache__/
 # C extensions
 *.so
 
+# Sensitive files and credentials
+.env
+.env.*
+*.env
+test_*_connection.bat
+*_connection.bat
+secrets/
+credentials/
+
 # Distribution / packaging
 .Python
 build/

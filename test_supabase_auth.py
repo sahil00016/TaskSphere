@@ -23,10 +23,16 @@ def test_user_create():
     """Test creating a user."""
     print("Testing user creation...")
     
-    # Create a new user
+    # Create a new user with credentials from env vars
+    test_email = os.getenv("TEST_USER_EMAIL", "test@example.com")
+    test_password = os.getenv("TEST_USER_PASSWORD")
+    if not test_password:
+        print("ERROR: TEST_USER_PASSWORD environment variable not set")
+        return None
+        
     user = UserCreate(
-        email="test@example.com",
-        password="password123",
+        email=test_email,
+        password=test_password,
         name="Test User"
     )
     
